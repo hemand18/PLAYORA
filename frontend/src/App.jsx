@@ -1,12 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bell, ChevronDown, Crosshair, Gamepad2, Menu, ShieldCheck, Swords, Trophy, Users, Zap } from 'lucide-react'
 import { games, scrims } from './data/scrims'
+import AuthPanel from './components/AuthPanel'
+import Dashboard from './components/Dashboard'
+import { getMe } from './services/auth'
 
 function Logo() {
   return <a className="brand" href="#"><span className="brand-mark">P</span><span>PLAYORA<span className="brand-dot">.</span></span></a>
 }
 
-function Header() {
+function Header({ onLogin, user, onLogout }) {
   const [open, setOpen] = useState(false)
   return <header className="header wrap">
     <Logo />
@@ -17,7 +20,7 @@ function Header() {
       <a href="#leaderboard">Leaderboard</a>
       <a href="#how">How it works</a>
     </nav>
-    <div className="header-actions"><button className="icon-btn" aria-label="Notifications"><Bell size={18}/></button><button className="btn btn-outline">Log in</button><button className="btn btn-primary">Join PLAYORA <ArrowUpRight size={16}/></button></div>
+    <div className="header-actions"><button className="icon-btn" aria-label="Notifications"><Bell size={18}/></button>{user ? <><button className="btn btn-outline" onClick={onLogin}>My dashboard</button><button className="btn btn-primary" onClick={onLogout}>Log out</button></> : <><button className="btn btn-outline" onClick={onLogin}>Log in</button><button className="btn btn-primary" onClick={onLogin}>Join PLAYORA <ArrowUpRight size={16}/></button></>}</div>
   </header>
 }
 
@@ -41,11 +44,25 @@ function ScrimCard({ item }) {
 }
 
 function App() {
+  const [view, setView] = useState('home')
+  const [user, setUser] = useState(null)
   const [selected, setSelected] = useState('all')
   const visible = useMemo(() => selected === 'all' ? scrims : scrims.filter(s => s.key === selected), [selected])
+  useEffect(() => {
+    const token = localStorage.getItem('playora_token')
+    if (token) getMe(token).then(profile => { setUser(profile); setView('dashboard') }).catch(() => localStorage.removeItem('playora_token'))
+  }, [])
+  function handleAuthenticated(result) {
+    // Starter only. Production should use secure HttpOnly cookies + CSRF protection.
+    localStorage.setItem('playora_token', result.access_token)
+    setUser(result.user); setView('dashboard')
+  }
+  function logout() { localStorage.removeItem('playora_token'); setUser(null); setView('home') }
+  if (view === 'auth') return <AuthPanel onBack={() => setView('home')} onAuthenticated={handleAuthenticated}/>
+  if (view === 'dashboard' && user) return <Dashboard user={user} onLogout={logout} onHome={() => setView('home')}/>
   return <div className="app-shell">
     <div className="topline"><span><span className="live-dot"/> THE NEXT MATCH IS YOURS</span><span>YOUR GAME. YOUR PEOPLE. YOUR PLAYORA. <ArrowUpRight size={12}/></span></div>
-    <Header />
+    <Header onLogin={() => setView(user ? 'dashboard' : 'auth')} user={user} onLogout={logout}/>
     <main>
       <section className="hero wrap">
         <div className="hero-copy">

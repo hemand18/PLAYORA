@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import Base, engine, settings
 from .routers.scrims import router as scrims_router
+from .routers.auth import router as auth_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,3 +25,4 @@ def health():
     return {"status": "ok", "service": "PLAYORA API"}
 
 app.include_router(scrims_router)
+app.include_router(auth_router)

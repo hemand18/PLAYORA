@@ -25,3 +25,29 @@ class ScrimCreate(BaseModel):
     slots_total: int = Field(gt=0, le=100)
     prize_label: str = "TBA"
     entry_fee_paise: int = Field(default=0, ge=0)
+
+
+from typing import Literal
+
+class RegisterIn(BaseModel):
+    full_name: str = Field(min_length=2, max_length=100)
+    email: str = Field(min_length=5, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    role: Literal["player", "team", "organizer"] = "player"
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+
+class UserOut(BaseModel):
+    id: int
+    full_name: str
+    email: str
+    role: str
+    is_active: bool
+    model_config = ConfigDict(from_attributes=True)
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
