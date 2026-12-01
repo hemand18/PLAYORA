@@ -4,6 +4,15 @@ import { games, scrims } from './data/scrims'
 import AuthPanel from './components/AuthPanel'
 import Dashboard from './components/Dashboard'
 import { getMe } from './services/auth'
+import TeamsPage from './components/TeamsPage'
+import ScrimsPage from './components/ScrimsPage'
+import MatchManagementPage from './components/MatchManagementPage'
+import TournamentPage from './components/TournamentPage'
+import AdminDashboard from './components/AdminDashboard'
+import ChatCenter from './components/ChatCenter'
+import ProgressionCenter from './components/ProgressionCenter'
+import CommunityHub from './components/CommunityHub'
+import BillingCenter from './components/BillingCenter'
 
 function Logo() {
   return <a className="brand" href="#"><span className="brand-mark">P</span><span>PLAYORA<span className="brand-dot">.</span></span></a>
@@ -59,7 +68,17 @@ function App() {
   }
   function logout() { localStorage.removeItem('playora_token'); setUser(null); setView('home') }
   if (view === 'auth') return <AuthPanel onBack={() => setView('home')} onAuthenticated={handleAuthenticated}/>
-  if (view === 'dashboard' && user) return <Dashboard user={user} onLogout={logout} onHome={() => setView('home')}/>
+  if (view === 'dashboard' && user) return <Dashboard user={user} onLogout={logout} onHome={() => setView('home')} onTeams={() => setView('teams')} onScrims={() => setView('scrims')} onMatches={() => setView('matches')} onTournaments={() => setView('tournaments')} onChat={() => setView('chat')} onProgress={() => setView('progress')} onCommunity={() => setView('community')} onBilling={() => setView('billing')} onAdmin={() => setView('admin')}/>
+  if (view === 'teams' && user) return <TeamsPage user={user} onBack={() => setView('dashboard')}/>
+  if (view === 'scrims' && user) return <ScrimsPage user={user} onBack={() => setView('dashboard')}/>
+  if (view === 'matches' && user) return <MatchManagementPage user={user} onBack={() => setView('dashboard')}/>
+  if (view === 'tournaments' && user) return <TournamentPage user={user} onBack={() => setView('dashboard')}/>
+  if (view === 'chat' && user) return <ChatCenter user={user} onBack={() => setView('dashboard')}/>
+  if (view === 'progress' && user) return <ProgressionCenter user={user} onBack={() => setView('dashboard')}/>
+  if (view === 'community' && user) return <CommunityHub user={user} onBack={() => setView('dashboard')}/>
+  if (view === 'billing' && user) return <BillingCenter user={user} onBack={() => setView('dashboard')}/>
+  if (view === 'admin' && user?.role === 'admin') return <AdminDashboard user={user} onBack={() => setView('dashboard')}/>
+  if (view === 'admin' && user) return <Dashboard user={user} onLogout={logout} onHome={() => setView('home')} onTeams={() => setView('teams')} onScrims={() => setView('scrims')} onMatches={() => setView('matches')} onTournaments={() => setView('tournaments')} onChat={() => setView('chat')} onProgress={() => setView('progress')} onCommunity={() => setView('community')} onBilling={() => setView('billing')}/>
   return <div className="app-shell">
     <div className="topline"><span><span className="live-dot"/> THE NEXT MATCH IS YOURS</span><span>YOUR GAME. YOUR PEOPLE. YOUR PLAYORA. <ArrowUpRight size={12}/></span></div>
     <Header onLogin={() => setView(user ? 'dashboard' : 'auth')} user={user} onLogout={logout}/>

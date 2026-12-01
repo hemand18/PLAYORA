@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Eye, EyeOff, ShieldCheck, UserRound } from 'lucide-react'
 import { loginUser, registerUser } from '../services/auth'
-const roles = [{ value: 'player', label: 'Player' }, { value: 'team', label: 'Team manager' }, { value: 'organizer', label: 'Organizer' }]
+const roles = [{ value: 'player', label: 'Player' }, { value: 'team', label: 'Team manager' }]
 export default function AuthPanel({ onBack, onAuthenticated }) {
   const [mode, setMode] = useState('login'), [fullName, setFullName] = useState('')
   const [email, setEmail] = useState(''), [password, setPassword] = useState('')
