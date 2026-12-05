@@ -1,4 +1,4 @@
-const API=import.meta.env.VITE_API_URL||'http://localhost:8000'
+const API=import.meta.env.VITE_API_URL||import.meta.env.VITE_API_BASE_URL||'http://localhost:8000'
 async function request(path,token,options={}){const headers={...(token?{Authorization:`Bearer ${token}`}:{})};if(!(options.body instanceof FormData))headers['Content-Type']='application/json';const res=await fetch(`${API}${path}`,{...options,headers:{...headers,...(options.headers||{})}});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.detail||'Request failed');return data}
 export const getMyMatches=t=>request('/api/matches/me',t)
 export const getLobby=(t,id)=>request(`/api/matches/${id}/lobby`,t)

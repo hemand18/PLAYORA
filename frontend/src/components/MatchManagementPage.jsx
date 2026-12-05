@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {ArrowLeft,Bell,CalendarDays,CheckCircle2,ClipboardList,KeyRound,Medal,Plus,RefreshCw,Shield,Trophy,Upload,Users} from 'lucide-react'
 import {getMyMatches,getLobby,getMatchResults,getLeaderboard,getNotifications,markNotificationRead,getOrganizerMatches,createMatch,updateMatch,decideRegistration,submitResults} from '../services/matches'
 import {getManagedScrims,getScrimRegistrations} from '../services/scrims'
-const API=import.meta.env.VITE_API_URL||'http://localhost:8000'
+const API=import.meta.env.VITE_API_URL||import.meta.env.VITE_API_BASE_URL||'http://localhost:8000'
 const stamp=()=>new Date().toLocaleString()
 export default function MatchManagementPage({user,onBack}){
  const token=localStorage.getItem('playora_token'),organizer=['organizer','admin'].includes(user.role)

@@ -1,4 +1,4 @@
-const API=import.meta.env.VITE_API_URL||'http://localhost:8000'
+const API=import.meta.env.VITE_API_URL||import.meta.env.VITE_API_BASE_URL||'http://localhost:8000'
 async function request(path,token,options={}){const r=await fetch(`${API}${path}`,{...options,headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`,...options.headers}});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.detail||'Billing request failed');return data}
 export const getPlans=t=>request('/api/billing/plans',t)
 export const getBillingMe=t=>request('/api/billing/me',t)
