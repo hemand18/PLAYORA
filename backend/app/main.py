@@ -1,5 +1,9 @@
+
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from .database import Base, engine, settings
 from .routers.scrims import router as scrims_router
 from .routers.auth import router as auth_router
@@ -14,13 +18,22 @@ from .routers.progression import router as progression_router
 from .routers.community import router as community_router
 from .routers.monetization import router as monetization_router
 
-Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="PLAYORA API", version="0.2.0", description="PLAYORA esports scrims, tournaments, trust and real-time communications API")
+app = FastAPI(
+    title="PLAYORA API",
+    version="0.2.0",
+    description="PLAYORA esports scrims, tournaments, trust and real-time communications API"
+)
 
-origins = [settings.frontend_origin]
-if settings.frontend_origin != "http://localhost:5173":
-    origins.append("http://localhost:5173")
+# CORS configuration
+origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "FRONTEND_ORIGIN",
+        "https://frontend-r2l6.vercel.app"
+    ).split(",")
+    if origin.strip()
+]
 
 app.add_middleware(
     CORSMiddleware,
@@ -30,21 +43,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Database initialization
+Base.metadata.create_all(bind=engine)
+
+
 @app.get("/health", tags=["system"])
 def health():
     return {"status": "ok", "service": "PLAYORA API"}
 
+
+# Register routers
 app.include_router(scrims_router)
 app.include_router(auth_router)
 app.include_router(teams_router)
 app.include_router(registrations_router)
 app.include_router(matches_router)
 app.include_router(tournaments_router)
-
 app.include_router(admin_router)
 app.include_router(trust_router)
 app.include_router(chat_router)
 app.include_router(progression_router)
-
 app.include_router(community_router)
 app.include_router(monetization_router)
