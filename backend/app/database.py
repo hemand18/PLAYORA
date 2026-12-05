@@ -3,9 +3,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 class Settings(BaseSettings):
-    database_url: str = "sqlite:///./playora_dev.db"
-    frontend_origin: str = "http://localhost:5173"
-    jwt_secret: str = "CHANGE_THIS_TO_A_LONG_RANDOM_SECRET"
+    database_url: str
+    frontend_origin: str 
+    jwt_secret: str 
     access_token_minutes: int = 60
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
